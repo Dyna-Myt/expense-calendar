@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense Calendar</title>
+  <meta name="description" content="Track daily spending with a fast calendar view." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet" />
+  <script>
+    try {
+      var saved = JSON.parse(localStorage.getItem('expense-calendar.v2') || '{}');
+      if (saved && saved.theme === 'dark') document.documentElement.dataset.theme = 'dark';
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="5" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M3 9h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="12" cy="15" r="2.5" fill="currentColor" opacity=".9"/>
+          </svg>
+        </div>
+        <div>
+          <p class="brand-name">Expense Calendar</p>
+          <p class="brand-tag">Fast daily spending log</p>
+        </div>
+      </div>
+
+      <button class="btn-primary btn-block" id="openTodayBtn" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>Add today's expense</span>
+      </button>
+
+      <div class="mini-month">
+        <div class="mini-month-header">
+          <button class="icon-btn" id="miniPrev" type="button" aria-label="Previous month">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <span class="mini-month-label" id="miniMonthLabel"></span>
+          <button class="icon-btn" id="miniNext" type="button" aria-label="Next month">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="mini-weekdays" aria-hidden="true">
+          <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+        </div>
+        <div class="mini-grid" id="miniGrid"></div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-card-top">
+          <p class="summary-label">This month</p>
+          <button class="link-btn" id="setBudgetBtn" type="button">Set budget</button>
+        </div>
+        <p class="summary-amount" id="monthTotal">₹0</p>
+        <p class="summary-received" id="monthReceived"></p>
+        <div class="summary-left" id="monthLeft">
+          <span class="summary-left-label">Amount left</span>
+          <p class="summary-left-value" id="monthLeftValue"></p>
+        </div>
+        <div class="budget-row" id="budgetRow">
+          <div class="budget-bar" aria-hidden="true"><div class="budget-bar-fill" id="budgetBarFill"></div></div>
+          <p class="budget-text" id="budgetText">No budget set</p>
+        </div>
+        <div class="summary-meta">
+          <span id="monthEntries">0 entries</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span id="monthActiveDays">0 active days</span>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <p class="summary-label">Category split</p>
+        <div class="cat-split" id="catSplit">
+          <p class="muted-empty">No spending yet this month.</p>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <p class="summary-label">Biggest expense</p>
+        <div id="biggestExpense" class="biggest-expense">
+          <p class="muted-empty">Nothing yet.</p>
+        </div>
+      </div>
+
+      <div class="sidebar-actions">
+        <button class="btn-ghost btn-small" id="exportBtn" type="button" title="Download a CSV backup">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v2h14v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Export CSV</span>
+        </button>
+        <button class="btn-ghost btn-small" id="importBtn" type="button" title="Import from a CSV file">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15V3m0 0 4 4m-4-4-4 4M5 17v2h14v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Import CSV</span>
+        </button>
+        <input type="file" id="importFileInput" accept=".csv,text/csv" hidden />
+      </div>
+
+      <p class="sidebar-note">Saved locally in this browser. Export a CSV backup to keep your data safe.</p>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="btn-ghost" id="todayBtn" type="button">Today</button>
+          <div class="nav-arrows">
+            <button class="icon-btn icon-btn-lg" id="prevMonth" type="button" aria-label="Previous month">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="icon-btn icon-btn-lg" id="nextMonth" type="button" aria-label="Next month">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <h1 class="month-title" id="monthTitle">Month Year</h1>
+        </div>
+        <div class="topbar-right">
+          <div class="prev-month-total" id="prevMonthTotal">
+            <span class="prev-month-label" id="prevMonthLabel">Last month</span>
+            <strong class="prev-month-amount" id="prevMonthAmount"></strong>
+          </div>
+          <button class="btn-ghost theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+            <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="calendar-wrap">
+        <div class="weekday-row" aria-hidden="true">
+          <div class="weekday">Sun</div>
+          <div class="weekday">Mon</div>
+          <div class="weekday">Tue</div>
+          <div class="weekday">Wed</div>
+          <div class="weekday">Thu</div>
+          <div class="weekday">Fri</div>
+          <div class="weekday">Sat</div>
+        </div>
+        <div class="calendar-grid" id="calendarGrid" aria-label="Monthly calendar" role="grid"></div>
+      </div>
+      <p class="calendar-hint">
+        <span class="hint-swatch" aria-hidden="true"></span>
+        Darker days mean higher spending. Click a day to add or review expenses.
+      </p>
+    </main>
+  </div>
+
+  <!-- Day panel -->
+  <div class="panel-overlay" id="panelOverlay" aria-hidden="true">
+    <div class="panel" role="dialog" aria-modal="true" aria-labelledby="panelDate">
+      <div class="panel-header">
+        <div class="panel-header-left">
+          <p class="panel-weekday" id="panelWeekday">Monday</p>
+          <h2 class="panel-date" id="panelDate">January 1, 2026</h2>
+        </div>
+        <div class="panel-header-right">
+          <button type="button" class="btn-ghost btn-small" id="noSpendBtn" aria-pressed="false">Mark no-spend</button>
+          <button class="icon-btn icon-btn-lg" id="closePanel" type="button" aria-label="Close panel">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-total-bar">
+        <div class="panel-total-left">
+          <span class="panel-total-label">Day totals</span>
+          <span class="panel-total-count" id="panelDayCount">0 items</span>
+        </div>
+        <div class="panel-totals">
+          <span class="panel-total-amount spend-color" id="panelDayTotal">₹0</span>
+          <span class="panel-total-amount received-color" id="panelDayReceived"></span>
+        </div>
+      </div>
+
+      <div class="panel-body">
+        <div class="quick-add-block">
+          <p class="block-label">Quick add <span class="block-label-hint">(tap to add)</span></p>
+          <div class="quick-add-list" id="quickAddList"></div>
+        </div>
+
+        <div class="fast-entry-block">
+          <p class="block-label">Fast entry</p>
+          <form id="fastEntryForm" class="fast-entry-form" autocomplete="off">
+            <div class="fast-entry-row">
+              <input type="text" id="fastEntryInput" class="field-input fast-entry-input" placeholder="e.g. 20 auto, 35 milk, 207.90 mcd 99 back" aria-label="Fast expense entry" />
+              <button type="submit" class="btn-primary fast-entry-submit">Add</button>
+            </div>
+            <p class="fast-entry-hint">Spend: <code>20 auto</code> · Got back: <code>207.90 mcd 99 back</code> · Received: <code>99 received</code></p>
+          </form>
+          <p class="entry-feedback" id="entryFeedback" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="expense-list-block">
+          <div class="block-label-row">
+            <p class="block-label">Expenses</p>
+            <button type="button" class="link-btn" id="toggleDetailsBtn" aria-expanded="false">Detailed form</button>
+          </div>
+          <div class="expense-list" id="expenseList"></div>
+        </div>
+
+        <div class="details-form-wrap" id="detailsFormWrap" hidden>
+          <p class="block-label">Detailed entry</p>
+          <form class="expense-form" id="expenseForm" autocomplete="off">
+            <label class="field">
+              <span class="field-label">What did you spend on?</span>
+              <input type="text" id="expenseNote" class="field-input" placeholder="e.g. Groceries, auto, lunch" maxlength="80" />
+            </label>
+            <div class="field-row">
+              <label class="field">
+                <span class="field-label">Type</span>
+                <select id="expenseKind" class="field-input">
+                  <option value="spend" selected>Spend</option>
+                  <option value="received">Received (green)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field-label">Amount paid (₹)</span>
+                <input type="number" id="expenseAmount" class="field-input" placeholder="0" min="0" step="0.01" />
+              </label>
+              <label class="field">
+                <span class="field-label">Got back (₹, optional)</span>
+                <input type="number" id="expenseBack" class="field-input" placeholder="0" min="0" step="0.01" />
+              </label>
+            </div>
+            <div class="field-row">
+              <label class="field">
+                <span class="field-label">Category</span>
+                <select id="expenseCategory" class="field-input">
+                  <option value="food">Food & drink</option>
+                  <option value="transport">Transport</option>
+                  <option value="shopping">Shopping</option>
+                  <option value="bills">Bills & utilities</option>
+                  <option value="health">Health</option>
+                  <option value="entertainment">Entertainment</option>
+                  <option value="other" selected>Other</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field-label">Note / place (optional)</span>
+                <input type="text" id="expenseWhere" class="field-input" placeholder="e.g. DMart, nearby stall" maxlength="80" />
+              </label>
+            </div>
+            <p class="net-preview" id="netPreview">Net cost: ₹0</p>
+            <button type="submit" class="btn-primary btn-submit">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <span>Add expense</span>
+            </button>
+          </form>
+        </div>
+
+        <div class="paste-block">
+          <div class="block-label-row">
+            <p class="block-label">Paste a list for this day</p>
+            <button type="button" class="link-btn" id="togglePasteBtn" aria-expanded="false">Show</button>
+          </div>
+          <div id="pasteWrap" hidden>
+            <p class="paste-hint">One per line, like <code>20 auto</code>, <code>2 samosa 18</code>, <code>207.90 mcd 99 back</code>, or <code>99 received</code>.</p>
+            <textarea id="pasteInput" class="field-input paste-input" rows="4" placeholder="20 auto&#10;2 samosa 18&#10;207.90 mcd 99 back&#10;99 received"></textarea>
+            <div class="paste-actions">
+              <button type="button" class="btn-primary btn-small-primary" id="pasteAddBtn">Add lines</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Budget modal -->
+  <div class="modal-overlay" id="budgetModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="budgetModalTitle">
+      <div class="modal-header">
+        <div>
+          <p class="modal-eyebrow">Monthly budget</p>
+          <h2 class="modal-title" id="budgetModalTitle">Set a spending limit</h2>
+        </div>
+        <button class="icon-btn" id="closeBudgetModal" type="button" aria-label="Close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-text">Enter your budget for the month. You’ll see how much is left as you log expenses.</p>
+        <label class="field">
+          <span class="field-label">Monthly budget (₹)</span>
+          <input type="number" id="budgetInput" class="field-input" placeholder="e.g. 10000" min="0" step="1" />
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" id="clearBudgetBtn">Clear budget</button>
+          <button type="button" class="btn-primary" id="saveBudgetBtn">Save budget</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="november-data.js"></script>
+  <script src="december-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
