@@ -1428,7 +1428,7 @@
       amount,
       paid: round2(row.paid != null ? row.paid : amount),
       back: round2(row.back || 0),
-      category: normalizeCategory(row.category || 'other'),
+      category: row.category ? normalizeCategory(row.category) : guessCategory(row.note),
       where: '',
       createdAt: Date.now()
     };
@@ -1529,6 +1529,24 @@
     saveState();
   }
 
+  // -------------------- ANY MONTH NOTE DATA --------------------
+  // Add a script defining window.EXPENSE_NOTE_DATA = {
+  //   '2027-01': [ { day: 1, note: 'milk', amount: 52 }, ... ]
+  // } to sync any month from an Obsidian note. Category is optional and is
+  // guessed from the note text (e.g. "milk" -> Milk, "metro ticket" -> Transport).
+  function importNoteMonths() {
+    const map = window.EXPENSE_NOTE_DATA;
+    if (!map || typeof map !== 'object') return;
+    let changed = false;
+    for (const [monthKey, rows] of Object.entries(map)) {
+      const match = /^(\d{4})-(\d{2})$/.exec(monthKey);
+      if (!match || !Array.isArray(rows)) continue;
+      syncNoteMonth(rows, Number(match[1]), Number(match[2]) - 1);
+      changed = true;
+    }
+    if (changed) saveState();
+  }
+
   // Normalize older saved data: paid + back -> net amount, and drop the old
   // separate "(money received)" twin entries so the back is never counted twice.
   function migrateBackModel() {
@@ -1571,6 +1589,7 @@
     migrateBackModel();
     importDecemberData();
     importNovemberData();
+    importNoteMonths();
     applyTheme();
     bindEvents();
     render();

@@ -71,7 +71,22 @@ window.DECEMBER_SPENDING_DATA = [
 ];
 ```
 
-Include the script before `app.js` in `index.html`. Entries imported from these files are tagged as note-owned (`source: 'note'`) and reconciled on each load, so changing or removing a row in the file updates the calendar without touching entries you added in the app. To start with a completely empty calendar, delete the two `<script src="*-data.js">` lines in `index.html` and clear your browser's local storage for this page.
+Include the script before `app.js` in `index.html`. Entries imported from these files are tagged as note-owned (`source: 'note'`) and reconciled on each load, so changing or removing a row in the file updates the calendar without touching entries you added in the app.
+
+For **any other month**, add a script defining `window.EXPENSE_NOTE_DATA` keyed by `YYYY-MM` before `app.js`:
+
+```js
+// january-data.js
+window.EXPENSE_NOTE_DATA = {
+  '2027-01': [
+    { day: 2, note: 'milk', amount: 52 },
+    { day: 2, note: 'metro ticket', amount: 20 },
+    { day: 3, note: 'money credited', amount: 1000, kind: 'received' }
+  ]
+};
+```
+
+Omit `category` and it is guessed from the note text (`milk` → Milk, `metro ticket` → Transport, etc.), so every month gets the same category split and quick-add chips automatically. To start with a completely empty calendar, delete the `<script src="*-data.js">` lines in `index.html` and clear your browser's local storage for this page.
 
 ## Project structure
 
