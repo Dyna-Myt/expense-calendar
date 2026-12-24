@@ -894,118 +894,6 @@ select.field-input {
   <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <script>
-/* Sample November 2026 entries (anonymized from an Obsidian spending note).
-   Spend entries store net amount (paid - back); "received" lines are standalone
-   income entries shown in green and not subtracted from spend totals.
-   Replace this file with your own rows, or remove the <script> tag in index.html.
-*/
-window.NOVEMBER_SPENDING_DATA = [
-  // 1st Nov
-  { day: 1, note: 'money credited', amount: 2000, kind: 'received', category: 'other' },
-  { day: 1, note: 'money received', amount: 101, kind: 'received', category: 'other' },
-  { day: 1, note: 'auto', amount: 111, category: 'transport' },
-  // 2nd Nov
-  { day: 2, note: 'hair care', amount: 440, category: 'shopping' },
-  // 4th Nov
-  { day: 4, note: 'train ticket', amount: 14.55, category: 'transport' },
-  { day: 4, note: 'metro ticket', amount: 10, category: 'transport' },
-  { day: 4, note: 'train ticket', amount: 14.55, category: 'transport' },
-  // 5th Nov
-  { day: 5, note: 'train ticket', amount: 14.55, category: 'transport' },
-  { day: 5, note: 'lunch', amount: 80, category: 'food' },
-  { day: 5, note: 'metro ticket', amount: 20, category: 'transport' },
-  { day: 5, note: 'train ticket', amount: 14.55, category: 'transport' },
-  { day: 5, note: 'auto', amount: 20, category: 'transport' },
-  // 6th Nov
-  { day: 6, note: 'money credited', amount: 1800, kind: 'received', category: 'other' },
-  { day: 6, note: 'train ticket', amount: 14.55, category: 'transport' },
-  // 8th Nov
-  { day: 8, note: 'tshirt', amount: 200, category: 'shopping' },
-  { day: 8, note: 'jeans', amount: 1299, category: 'shopping' },
-  { day: 8, note: 'shirts', amount: 1200, category: 'shopping' },
-  // 11th Nov
-  { day: 11, note: 'expense', amount: 150, category: 'other' },
-  // 12th Nov
-  { day: 12, note: 'expense', amount: 50, category: 'other' },
-  // 13th Nov
-  { day: 13, note: 'money credited', amount: 1199, kind: 'received', category: 'other' },
-  // 14th Nov
-  { day: 14, note: 'food', amount: 10, category: 'food' },
-  { day: 14, note: 'medicine', amount: 7, category: 'health' },
-  { day: 14, note: 'cold drink', amount: 20, category: 'food' },
-  // 15th Nov
-  { day: 15, note: 'train ticket', amount: 14.55, category: 'transport' },
-  { day: 15, note: 'dinner', amount: 194, category: 'food' },
-  { day: 15, note: 'train ticket', amount: 4.85, category: 'transport' },
-  { day: 15, note: 'metro', amount: 30, category: 'transport' },
-  { day: 15, note: 'cafe', amount: 99, category: 'food' },
-  { day: 15, note: 'train ticket', amount: 14.55, category: 'transport' },
-  { day: 15, note: 'water', amount: 14, category: 'food' },
-  { day: 15, note: 'auto', amount: 20, category: 'transport' },
-  // 19th Nov
-  { day: 19, note: 'train ticket', amount: 14.55, category: 'transport' },
-  { day: 19, note: 'cab', amount: 41, category: 'transport' },
-  { day: 19, note: 'bike ride', amount: 55, category: 'transport' },
-  { day: 19, note: 'train ticket', amount: 20, category: 'transport' },
-  { day: 19, note: 'transfer', amount: 2, category: 'other' },
-  // 21st Nov
-  { day: 21, note: 'train ticket', amount: 14.55, category: 'transport' },
-  { day: 21, note: 'metro', amount: 20, category: 'transport' },
-  { day: 21, note: 'train ticket', amount: 14.55, category: 'transport' },
-  { day: 21, note: 'water', amount: 14, category: 'food' },
-  // 27th Nov
-  { day: 27, note: 'mobile recharge', amount: 349, category: 'bills' }
-];
-
-
-﻿/* Sample December 2026 entries (anonymized from an Obsidian spending note).
-   Every spend stores paid + back; amount is the net (paid - back).
-   Money back appears in green in the UI and is already deducted from spend totals.
-   "received" lines are standalone income entries (green, not spend).
-   Replace this file with your own rows, or remove the <script> tag in index.html.
-*/
-window.DECEMBER_SPENDING_DATA = [
-  // 5th Dec
-  { day: 5, note: 'train ticket', amount: 14.55, category: 'transport' },
-  { day: 5, note: 'metro ticket', amount: 20, category: 'transport' },
-  { day: 5, note: 'cafe', amount: 108.90, category: 'food', paid: 207.90, back: 99 },
-  { day: 5, note: 'metro ticket', amount: 30, category: 'transport' },
-  { day: 5, note: 'train ticket', amount: 14.55, category: 'transport' },
-  { day: 5, note: 'cafe (pizza)', amount: 392, category: 'food' },
-  // 6th Dec
-  { day: 6, note: 'milk', amount: 52, category: 'milk' },
-  { day: 6, note: 'money credited', amount: 500, kind: 'received', category: 'other' },
-  // 10 Dec
-  { day: 10, note: 'auto', amount: 20, category: 'transport' },
-  { day: 10, note: 'auto', amount: 50, category: 'transport' },
-  { day: 10, note: 'snacks', amount: 10, category: 'food' },
-  // 17 Dec
-  { day: 17, note: 'auto', amount: 25, category: 'transport' },
-  { day: 17, note: 'train ticket', amount: 14.55, category: 'transport' },
-  { day: 17, note: 'cafe', amount: 90, category: 'food' },
-  { day: 17, note: 'train ticket', amount: 9.70, category: 'transport' },
-  { day: 17, note: 'income credited', amount: 3000, kind: 'received', category: 'other' },
-  // 18 Dec
-  { day: 18, note: 'income credited', amount: 5000, kind: 'received', category: 'other' },
-  { day: 18, note: 'dessert', amount: 100, category: 'food' },
-  { day: 18, note: 'auto', amount: 50, category: 'transport' },
-  { day: 18, note: 'milk', amount: 26, category: 'milk' },
-  // 19 Dec
-  { day: 19, note: 'fruit', amount: 50, category: 'food' },
-  { day: 19, note: 'snacks', amount: 15, category: 'food' },
-  // 20 Dec
-  { day: 20, note: 'snacks', amount: 63, category: 'food' },
-  // 21 Dec
-  { day: 21, note: 'milk', amount: 32, category: 'milk' },
-  // 22 Dec
-  { day: 22, note: 'auto', amount: 20, category: 'transport' },
-  { day: 22, note: 'snacks', amount: 18, category: 'food' },
-  // 23 Dec
-  { day: 23, note: 'auto', amount: 25, category: 'transport' },
-  { day: 23, note: 'milk', amount: 52, category: 'milk' }
-];
-
-
 /**
  * Expense Calendar v2
  * Fast entry, quick repeats, paid/back, heatmap month view,
@@ -2497,6 +2385,7 @@ window.DECEMBER_SPENDING_DATA = [
 
   // -------------------- DECEMBER DATA IMPORT --------------------
   function importDecemberData() {
+    if (!Array.isArray(window.DECEMBER_SPENDING_DATA)) return;
     if (!state.decemberImported) {
       // One-time cleanup of the earlier sample/demo entries (December only)
       const demoSignatures = new Set([
@@ -2532,7 +2421,8 @@ window.DECEMBER_SPENDING_DATA = [
 
   // -------------------- NOVEMBER DATA IMPORT --------------------
   function importNovemberData() {
-    const data = Array.isArray(window.NOVEMBER_SPENDING_DATA) ? window.NOVEMBER_SPENDING_DATA : [];
+    if (!Array.isArray(window.NOVEMBER_SPENDING_DATA)) return;
+    const data = window.NOVEMBER_SPENDING_DATA;
     syncNoteMonth(data, 2026, 10); // November 2026; do not shift with the current year
     state.novemberImported = true;
     saveState();

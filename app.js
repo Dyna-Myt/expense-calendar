@@ -1489,6 +1489,7 @@
 
   // -------------------- DECEMBER DATA IMPORT --------------------
   function importDecemberData() {
+    if (!Array.isArray(window.DECEMBER_SPENDING_DATA)) return;
     if (!state.decemberImported) {
       // One-time cleanup of the earlier sample/demo entries (December only)
       const demoSignatures = new Set([
@@ -1524,7 +1525,8 @@
 
   // -------------------- NOVEMBER DATA IMPORT --------------------
   function importNovemberData() {
-    const data = Array.isArray(window.NOVEMBER_SPENDING_DATA) ? window.NOVEMBER_SPENDING_DATA : [];
+    if (!Array.isArray(window.NOVEMBER_SPENDING_DATA)) return;
+    const data = window.NOVEMBER_SPENDING_DATA;
     syncNoteMonth(data, 2026, 10); // November 2026; do not shift with the current year
     state.novemberImported = true;
     saveState();

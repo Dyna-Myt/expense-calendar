@@ -1,6 +1,7 @@
 /**
- * Builds a self-contained index.html by inlining style.css and the JS files
- * into template.html, so the app works when you download just index.html.
+ * Builds two self-contained HTML files by inlining CSS and JS into template.html:
+ *   index.html — clean, empty app (no seeded data) — this is what you share
+ *   demo.html  — optional preview with anonymized sample Nov/Dec 2026 data
  *
  * Run: node build.js
  */
@@ -10,9 +11,10 @@ const path = require('path');
 const root = __dirname;
 const read = name => fs.readFileSync(path.join(root, name), 'utf8');
 
-let html = read('template.html');
+const template = read('template.html');
 const css = read('style.css');
-const scripts = ['november-data.js', 'december-data.js', 'app.js'].map(read).join('\n\n');
+const app = read('app.js');
+const dataFiles = ['november-data.js', 'december-data.js'];
 
 const cssTag = '<link rel="stylesheet" href="style.css" />';
 const scriptTags = [
@@ -21,12 +23,17 @@ const scriptTags = [
   '<script src="app.js"></script>'
 ].join('\n  ');
 
-if (!html.includes(cssTag) || !html.includes(scriptTags)) {
+if (!template.includes(cssTag) || !template.includes(scriptTags)) {
   throw new Error('template.html is missing the expected CSS/script tags.');
 }
 
-html = html.replace(cssTag, `<style>\n${css}\n  </style>`);
-html = html.replace(scriptTags, `<script>\n${scripts}\n  </script>`);
+function build(outName, scripts) {
+  const html = template
+    .replace(cssTag, `<style>\n${css}\n  </style>`)
+    .replace(scriptTags, `<script>\n${scripts.join('\n\n')}\n  </script>`);
+  fs.writeFileSync(path.join(root, outName), html, 'utf8');
+  console.log(`Built ${outName} (${Math.round(Buffer.byteLength(html) / 1024)} KB)`);
+}
 
-fs.writeFileSync(path.join(root, 'index.html'), html, 'utf8');
-console.log('Built self-contained index.html (' + Math.round(Buffer.byteLength(html) / 1024) + ' KB)');
+build('index.html', [app]);
+build('demo.html', [...dataFiles.map(read), app]);

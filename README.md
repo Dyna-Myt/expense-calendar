@@ -18,13 +18,15 @@ The entire month fits on one screen: each day cell shows its **net spend** in wa
 
 ## Quick start
 
-**Download just `index.html` and double-click it.** It is a self-contained single file with all CSS and JavaScript inlined — no other files, server, or installation needed. It works offline too (only the optional DM Sans web font needs internet; a system font is used as a fallback).
+**Download just `index.html` and double-click it.** It is a self-contained single file with all CSS and JavaScript inlined — no other files, server, or installation needed. It starts **completely empty**: no sample or personal data is bundled, so everyone gets their own fresh calendar. Entries are saved only in that browser's `localStorage`. It works offline too (only the optional DM Sans web font needs internet; a system font is used as a fallback).
 
-To share the app with a friend, send them that one `index.html` file (or the repo link and ask them to download `index.html` from the file view, not just copy the rendered HTML).
+To share the app, send that one `index.html` file (or the repo link and ask them to download `index.html` from the file view, not just copy the rendered HTML).
+
+Want to preview it with data first? Open `demo.html` — the same app with anonymized November/December 2026 sample entries inlined.
 
 ### Working with the source files
 
-The readable source lives in `template.html`, `style.css`, `app.js`, `november-data.js`, and `december-data.js`. After editing any of those, regenerate the single-file `index.html`:
+The readable source lives in `template.html`, `style.css`, `app.js`, `november-data.js`, and `december-data.js`. After editing any of those, regenerate both `index.html` (blank) and `demo.html` (with sample data):
 
 ```bash
 node build.js
@@ -102,9 +104,10 @@ Omit `category` and it is guessed from the note text (`milk` → Milk, `metro ti
 
 ```text
 .
-├── index.html        # Generated self-contained app (CSS + JS inlined) — share this one file
+├── index.html        # Generated self-contained app, blank (CSS + JS inlined) — share this file
+├── demo.html         # Generated self-contained preview with anonymized sample data
 ├── template.html     # HTML source: layout, day panel, budget modal
-├── build.js          # Inlines the sources into index.html (node build.js)
+├── build.js          # Inlines the sources into index.html and demo.html (node build.js)
 ├── style.css         # Light/dark themes, calendar grid, responsive styles
 ├── app.js            # State, fast-entry parser, note sync, CSV, rendering
 ├── november-data.js  # Sample November 2026 note data
