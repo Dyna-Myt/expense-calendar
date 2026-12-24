@@ -7,8 +7,9 @@
   'use strict';
 
   // -------------------- STORAGE --------------------
-  const STORAGE_KEY = 'expense-calendar.v2';
-  const OLD_KEY = 'expense-calendar.entries.v1';
+  // v3 starts with a clean slate: older v2/v1 browser data (which may contain
+  // seeded or previously imported entries) is never loaded into a fresh copy.
+  const STORAGE_KEY = 'expense-calendar.v3';
 
   function defaultState() {
     return { entries: {}, meta: {}, budget: null, quickAdds: [], novemberImported: false, decemberImported: false, theme: 'light' };
@@ -20,22 +21,6 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         return normalizeState(parsed);
-      }
-      // migrate v1
-      const oldRaw = localStorage.getItem(OLD_KEY);
-      if (oldRaw) {
-        const oldParsed = JSON.parse(oldRaw);
-        if (oldParsed && typeof oldParsed === 'object' && !Array.isArray(oldParsed)) {
-          // v1 was a plain map of dateKey -> entries[]
-          const looksLikeOldMap = Object.values(oldParsed).every(v => Array.isArray(v));
-          if (looksLikeOldMap) {
-            const migrated = defaultState();
-            migrated.entries = oldParsed;
-            saveState(migrated);
-            return migrated;
-          }
-          return normalizeState(oldParsed);
-        }
       }
       return defaultState();
     } catch (e) {

@@ -64,7 +64,7 @@ Categories are guessed from the note text (food, milk, transport, shopping, bill
 
 ## Your data
 
-All entries, no-spend markers, quick-add chips, budget, and theme preference are saved in your browser's `localStorage` under `expense-calendar.v2`. Nothing is uploaded anywhere.
+All entries, no-spend markers, quick-add chips, budget, and theme preference are saved in your browser's `localStorage` under `expense-calendar.v3`. Nothing is uploaded anywhere. Because v3 uses a fresh storage key, old data from earlier versions (v1/v2) is never loaded — a newly downloaded `index.html` always starts empty even in a browser that has used this app before.
 
 Use **Export CSV** to download a backup (`Date, Kind, Item, Category, Amount, Paid, GotBack, PlaceNote`) and **Import CSV** to restore or merge. Import deduplicates by entry signature while keeping genuine same-day repeats (for example, two identical ₹14.55 train tickets).
 
