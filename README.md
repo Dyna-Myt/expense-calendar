@@ -39,7 +39,7 @@ python -m http.server 8000
 
 Multiple entries can be pasted at once using **Paste a list for this day** in the day panel — one entry per line. Use **Detailed form** for category, place/note, and explicit type selection.
 
-Categories are guessed from the note text (food, transport, shopping, bills, health, entertainment, other) and can be changed in the detailed form.
+Categories are guessed from the note text (food, milk, transport, shopping, bills, health, entertainment, other) and can be changed in the detailed form. Milk has its own line in the sidebar category split so daily milk spending is easy to spot.
 
 ## How totals work
 

@@ -284,14 +284,14 @@
 
   function categoryLabel(cat) {
     const map = {
-      food: 'Food & drink', transport: 'Transport', shopping: 'Shopping',
+      food: 'Food & drink', milk: 'Milk', transport: 'Transport', shopping: 'Shopping',
       bills: 'Bills & utilities', health: 'Health', entertainment: 'Entertainment', other: 'Other'
     };
     return map[cat] || 'Other';
   }
 
   function normalizeCategory(cat) {
-    const allowed = ['food','transport','shopping','bills','health','entertainment','other'];
+    const allowed = ['food','milk','transport','shopping','bills','health','entertainment','other'];
     return allowed.includes(cat) ? cat : 'other';
   }
 
@@ -301,7 +301,8 @@
     const hay = ' ' + String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
     if (!hay.trim()) return 'other';
     const rules = [
-      ['food', ['breakfast','lunch','dinner','snack','snacks','tea','coffee','milk','water','grocery','groceries','fruit','fruits','pineapple','vegetable','vegetables','biryani','pizza','burger','mcd','kfc','domino','restaurant','food','eat','eating','samosa','maggi','noodles','momos','cold drink','nom nom','chai','juice','ice cream','cake','sweet','sweets','chocolate','faluda','paneer','curd','bread','egg','eggs','rice','dal','cafe','biscuit','biscuits']],
+      ['milk', ['milk','dairy']],
+      ['food', ['breakfast','lunch','dinner','snack','snacks','tea','coffee','water','grocery','groceries','fruit','fruits','pineapple','vegetable','vegetables','biryani','pizza','burger','mcd','kfc','domino','restaurant','food','eat','eating','samosa','maggi','noodles','momos','cold drink','nom nom','chai','juice','ice cream','cake','sweet','sweets','chocolate','faluda','paneer','curd','bread','egg','eggs','rice','dal','cafe','biscuit','biscuits']],
       ['transport', ['auto','rickshaw','cab','uber','ola','bus','train','metro','petrol','fuel','rapido','bike','taxi','parking','toll','flight']],
       ['shopping', ['amazon','flipkart','myntra','clothes','shoe','shoes','shirt','shirts','tshirt','tshirts','t-shirt','t-shirts','hair care','haircare','jeans','sweater','jacket','hoodie','trouser','trousers','kurta','dress','shopping','order','gift','bag','watch']],
       ['bills', ['recharge','bill','electricity','wifi','internet','rent','gas','dth','subscription bill','phone','mobile recharge']],
@@ -417,7 +418,8 @@
   const DEFAULT_QUICK_ADDS = [
     { note: 'Auto', amount: 20, category: 'transport' },
     { note: 'Train ticket', amount: 14.55, category: 'transport' },
-    { note: 'Milk', amount: 35, category: 'food' },
+    { note: 'Metro ticket', amount: 20, category: 'transport' },
+    { note: 'Milk', amount: 35, category: 'milk' },
     { note: 'Tea', amount: 10, category: 'food' }
   ];
 
