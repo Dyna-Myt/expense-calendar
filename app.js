@@ -9,7 +9,7 @@
   // -------------------- STORAGE --------------------
   // v3 starts with a clean slate: older v2/v1 browser data (which may contain
   // seeded or previously imported entries) is never loaded into a fresh copy.
-  const STORAGE_KEY = 'expense-calendar.v3';
+  const STORAGE_KEY = window.PERSONAL_STORAGE_KEY || 'expense-calendar.v3';
 
   function defaultState() {
     return { entries: {}, meta: {}, budget: null, quickAdds: [], novemberImported: false, decemberImported: false, theme: 'light' };

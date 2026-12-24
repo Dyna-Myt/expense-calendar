@@ -13,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet" />
   <script>
     try {
-      var saved = JSON.parse(localStorage.getItem('expense-calendar.v3') || '{}');
+      var saved = JSON.parse(localStorage.getItem(window.PERSONAL_STORAGE_KEY || 'expense-calendar.v3') || '{}');
       if (saved && saved.theme === 'dark') document.documentElement.dataset.theme = 'dark';
     } catch (e) {}
   </script>
