@@ -341,8 +341,9 @@ code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.92em
 .biggest-expense-meta { font-size: 12px; color: var(--ink-muted); line-height: 1.6; }
 .biggest-expense-amt { font-size: 20px; font-weight: 700; color: var(--accent); margin-top: 8px; font-variant-numeric: tabular-nums; }
 
-.sidebar-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.sidebar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .sidebar-note { margin-top: auto; font-size: 11px; color: var(--ink-soft); line-height: 1.7; padding: 4px 2px 0 2px; }
+.storage-warning { margin-top: 8px; font-size: 11px; line-height: 1.55; color: var(--spend); background: rgba(201, 79, 67, 0.09); border: 1px solid rgba(201, 79, 67, 0.28); border-radius: 8px; padding: 8px 10px; }
 
 /* Main */
 .main { flex: 1; min-width: 0; padding: 18px 24px 16px 24px; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
@@ -697,9 +698,21 @@ select.field-input {
           <span>Import CSV</span>
         </button>
         <input type="file" id="importFileInput" accept=".csv,text/csv" hidden />
+        <button class="btn-ghost btn-small" id="saveJsonBtn" type="button" title="Save all data to a file on your computer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 3h11l3 3v15H5V3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 3v6h7V3M8 17h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <span>Save to file</span>
+        </button>
+        <button class="btn-ghost btn-small" id="loadJsonBtn" type="button" title="Load your saved data file">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 3h11l3 3v15H5V3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 12h8m-4-4v8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <span>Open file</span>
+        </button>
+        <input type="file" id="loadJsonFileInput" accept=".json,application/json" hidden />
       </div>
 
-      <p class="sidebar-note">Saved locally in this browser. Export a CSV backup to keep your data safe.</p>
+      <p class="storage-warning" id="storageWarning" hidden>
+        This browser isn't keeping local storage. Use <strong>Save to file</strong> after adding entries and <strong>Open file</strong> to bring them back.
+      </p>
+      <p class="sidebar-note">Saved locally on your machine. <strong>Save to file</strong> keeps a permanent backup even if your browser clears site data.</p>
     </aside>
 
     <main class="main">
@@ -949,8 +962,131 @@ select.field-input {
     return base;
   }
 
+  // Some browsers (notably Brave with strict privacy settings) clear
+  // localStorage for file:// pages even on a refresh. Detect that and give
+  // the user a durable file-backed save/open option.
+  let storageOkay = true;
+  let fileHandle = null;
+  let fileWriteTimer = null;
+
+  function probeLocalStorage() {
+    try {
+      const k = STORAGE_KEY + '.probe';
+      localStorage.setItem(k, '1');
+      const ok = localStorage.getItem(k) === '1';
+      localStorage.removeItem(k);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function showStorageWarning() {
+    const el = document.getElementById('storageWarning');
+    if (el) el.hidden = false;
+  }
+
   function saveState() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      storageOkay = false;
+      showStorageWarning();
+      console.warn('Could not save to localStorage:', e);
+    }
+    if (fileHandle) scheduleFileSave();
+  }
+
+  function scheduleFileSave() {
+    clearTimeout(fileWriteTimer);
+    fileWriteTimer = setTimeout(writeLinkedFile, 150);
+  }
+
+  async function writeLinkedFile() {
+    if (!fileHandle) return;
+    try {
+      const writable = await fileHandle.createWritable();
+      await writable.write(JSON.stringify(state, null, 2));
+      await writable.close();
+    } catch (e) {
+      fileHandle = null;
+      showStorageWarning();
+      showToast('Could not update your data file. Use "Save to file" again.');
+      console.warn('Could not write linked file:', e);
+    }
+  }
+
+  function downloadJsonBackup() {
+    const json = JSON.stringify(state, null, 2);
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `expense-calendar-${toDateKey(new Date())}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('Data file saved.');
+  }
+
+  async function saveToJsonFile() {
+    if (window.showSaveFilePicker) {
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: `expense-calendar-${toDateKey(new Date())}.json`,
+          types: [{ description: 'Expense Calendar data', accept: { 'application/json': ['.json'] } }]
+        });
+        fileHandle = handle;
+        await writeLinkedFile();
+        showToast('Saved to file — future changes auto-save to it.');
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        console.warn('File picker unavailable, downloading instead:', e);
+      }
+    }
+    downloadJsonBackup();
+  }
+
+  async function loadFromJsonFile() {
+    let text = null;
+    if (window.showOpenFilePicker) {
+      try {
+        const [handle] = await window.showOpenFilePicker({
+          types: [{ description: 'Expense Calendar data', accept: { 'application/json': ['.json'] } }]
+        });
+        fileHandle = handle;
+        const file = await handle.getFile();
+        text = await file.text();
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        console.warn('Open file picker unavailable, using file input:', e);
+      }
+    }
+    if (text == null) {
+      document.getElementById('loadJsonFileInput').click();
+      return;
+    }
+    applyLoadedJson(text);
+  }
+
+  function applyLoadedJson(text) {
+    let parsed;
+    try { parsed = JSON.parse(text); } catch (e) { showToast('That file is not valid JSON.'); return; }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) ||
+        !parsed.entries || typeof parsed.entries !== 'object') {
+      showToast('That file does not look like Expense Calendar data.');
+      return;
+    }
+    state = normalizeState(parsed);
+    saveState();
+    applyTheme();
+    render();
+    renderQuickAdds();
+    if (panelOverlay.classList.contains('open')) renderDayExpenses();
+    const count = Object.values(state.entries).reduce((n, l) => n + (Array.isArray(l) ? l.length : 0), 0);
+    showToast(`Loaded ${count} ${count === 1 ? 'entry' : 'entries'}.`);
   }
 
   // -------------------- STATE --------------------
@@ -2248,6 +2384,17 @@ select.field-input {
       }
     });
 
+    // Durable file-backed save / load
+    document.getElementById('saveJsonBtn').addEventListener('click', saveToJsonFile);
+    document.getElementById('loadJsonBtn').addEventListener('click', loadFromJsonFile);
+    document.getElementById('loadJsonFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try { applyLoadedJson(await file.text()); }
+      catch (err) { console.warn('Could not read data file:', err); showToast('Could not read that file.'); }
+      finally { e.target.value = ''; }
+    });
+
     // Budget modal
     document.getElementById('setBudgetBtn').addEventListener('click', openBudgetModal);
     document.getElementById('closeBudgetModal').addEventListener('click', closeBudgetModal);
@@ -2487,6 +2634,8 @@ select.field-input {
   }
 
   function init() {
+    storageOkay = probeLocalStorage();
+    if (!storageOkay) showStorageWarning();
     migrateBackModel();
     migrateMilk();
     importDecemberData();

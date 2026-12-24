@@ -103,9 +103,21 @@
           <span>Import CSV</span>
         </button>
         <input type="file" id="importFileInput" accept=".csv,text/csv" hidden />
+        <button class="btn-ghost btn-small" id="saveJsonBtn" type="button" title="Save all data to a file on your computer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 3h11l3 3v15H5V3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 3v6h7V3M8 17h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <span>Save to file</span>
+        </button>
+        <button class="btn-ghost btn-small" id="loadJsonBtn" type="button" title="Load your saved data file">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 3h11l3 3v15H5V3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 12h8m-4-4v8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <span>Open file</span>
+        </button>
+        <input type="file" id="loadJsonFileInput" accept=".json,application/json" hidden />
       </div>
 
-      <p class="sidebar-note">Saved locally in this browser. Export a CSV backup to keep your data safe.</p>
+      <p class="storage-warning" id="storageWarning" hidden>
+        This browser isn't keeping local storage. Use <strong>Save to file</strong> after adding entries and <strong>Open file</strong> to bring them back.
+      </p>
+      <p class="sidebar-note">Saved locally on your machine. <strong>Save to file</strong> keeps a permanent backup even if your browser clears site data.</p>
     </aside>
 
     <main class="main">

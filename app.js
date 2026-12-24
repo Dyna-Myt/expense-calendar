@@ -50,8 +50,131 @@
     return base;
   }
 
+  // Some browsers (notably Brave with strict privacy settings) clear
+  // localStorage for file:// pages even on a refresh. Detect that and give
+  // the user a durable file-backed save/open option.
+  let storageOkay = true;
+  let fileHandle = null;
+  let fileWriteTimer = null;
+
+  function probeLocalStorage() {
+    try {
+      const k = STORAGE_KEY + '.probe';
+      localStorage.setItem(k, '1');
+      const ok = localStorage.getItem(k) === '1';
+      localStorage.removeItem(k);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function showStorageWarning() {
+    const el = document.getElementById('storageWarning');
+    if (el) el.hidden = false;
+  }
+
   function saveState() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      storageOkay = false;
+      showStorageWarning();
+      console.warn('Could not save to localStorage:', e);
+    }
+    if (fileHandle) scheduleFileSave();
+  }
+
+  function scheduleFileSave() {
+    clearTimeout(fileWriteTimer);
+    fileWriteTimer = setTimeout(writeLinkedFile, 150);
+  }
+
+  async function writeLinkedFile() {
+    if (!fileHandle) return;
+    try {
+      const writable = await fileHandle.createWritable();
+      await writable.write(JSON.stringify(state, null, 2));
+      await writable.close();
+    } catch (e) {
+      fileHandle = null;
+      showStorageWarning();
+      showToast('Could not update your data file. Use "Save to file" again.');
+      console.warn('Could not write linked file:', e);
+    }
+  }
+
+  function downloadJsonBackup() {
+    const json = JSON.stringify(state, null, 2);
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `expense-calendar-${toDateKey(new Date())}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('Data file saved.');
+  }
+
+  async function saveToJsonFile() {
+    if (window.showSaveFilePicker) {
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: `expense-calendar-${toDateKey(new Date())}.json`,
+          types: [{ description: 'Expense Calendar data', accept: { 'application/json': ['.json'] } }]
+        });
+        fileHandle = handle;
+        await writeLinkedFile();
+        showToast('Saved to file — future changes auto-save to it.');
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        console.warn('File picker unavailable, downloading instead:', e);
+      }
+    }
+    downloadJsonBackup();
+  }
+
+  async function loadFromJsonFile() {
+    let text = null;
+    if (window.showOpenFilePicker) {
+      try {
+        const [handle] = await window.showOpenFilePicker({
+          types: [{ description: 'Expense Calendar data', accept: { 'application/json': ['.json'] } }]
+        });
+        fileHandle = handle;
+        const file = await handle.getFile();
+        text = await file.text();
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        console.warn('Open file picker unavailable, using file input:', e);
+      }
+    }
+    if (text == null) {
+      document.getElementById('loadJsonFileInput').click();
+      return;
+    }
+    applyLoadedJson(text);
+  }
+
+  function applyLoadedJson(text) {
+    let parsed;
+    try { parsed = JSON.parse(text); } catch (e) { showToast('That file is not valid JSON.'); return; }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) ||
+        !parsed.entries || typeof parsed.entries !== 'object') {
+      showToast('That file does not look like Expense Calendar data.');
+      return;
+    }
+    state = normalizeState(parsed);
+    saveState();
+    applyTheme();
+    render();
+    renderQuickAdds();
+    if (panelOverlay.classList.contains('open')) renderDayExpenses();
+    const count = Object.values(state.entries).reduce((n, l) => n + (Array.isArray(l) ? l.length : 0), 0);
+    showToast(`Loaded ${count} ${count === 1 ? 'entry' : 'entries'}.`);
   }
 
   // -------------------- STATE --------------------
@@ -1349,6 +1472,17 @@
       }
     });
 
+    // Durable file-backed save / load
+    document.getElementById('saveJsonBtn').addEventListener('click', saveToJsonFile);
+    document.getElementById('loadJsonBtn').addEventListener('click', loadFromJsonFile);
+    document.getElementById('loadJsonFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try { applyLoadedJson(await file.text()); }
+      catch (err) { console.warn('Could not read data file:', err); showToast('Could not read that file.'); }
+      finally { e.target.value = ''; }
+    });
+
     // Budget modal
     document.getElementById('setBudgetBtn').addEventListener('click', openBudgetModal);
     document.getElementById('closeBudgetModal').addEventListener('click', closeBudgetModal);
@@ -1588,6 +1722,8 @@
   }
 
   function init() {
+    storageOkay = probeLocalStorage();
+    if (!storageOkay) showStorageWarning();
     migrateBackModel();
     migrateMilk();
     importDecemberData();
