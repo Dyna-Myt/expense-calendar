@@ -22,6 +22,11 @@
         const parsed = JSON.parse(raw);
         return normalizeState(parsed);
       }
+      // A personal build can embed the user's own starting data in the file,
+      // so it still shows their expenses even if the browser wipes storage.
+      if (window.PERSONAL_DATA && typeof window.PERSONAL_DATA === 'object') {
+        return normalizeState(window.PERSONAL_DATA);
+      }
       return defaultState();
     } catch (e) {
       console.warn('Could not load saved data:', e);
