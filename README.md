@@ -18,9 +18,19 @@ The entire month fits on one screen: each day cell shows its **net spend** in wa
 
 ## Quick start
 
-Just double-click `index.html` in your browser. Everything works from `file://`.
+**Download just `index.html` and double-click it.** It is a self-contained single file with all CSS and JavaScript inlined — no other files, server, or installation needed. It works offline too (only the optional DM Sans web font needs internet; a system font is used as a fallback).
 
-Or serve it locally (optional):
+To share the app with a friend, send them that one `index.html` file (or the repo link and ask them to download `index.html` from the file view, not just copy the rendered HTML).
+
+### Working with the source files
+
+The readable source lives in `template.html`, `style.css`, `app.js`, `november-data.js`, and `december-data.js`. After editing any of those, regenerate the single-file `index.html`:
+
+```bash
+node build.js
+```
+
+You can also serve the repo locally instead of using the generated file:
 
 ```bash
 python -m http.server 8000
@@ -92,7 +102,9 @@ Omit `category` and it is guessed from the note text (`milk` → Milk, `metro ti
 
 ```text
 .
-├── index.html        # Layout, day panel, budget modal
+├── index.html        # Generated self-contained app (CSS + JS inlined) — share this one file
+├── template.html     # HTML source: layout, day panel, budget modal
+├── build.js          # Inlines the sources into index.html (node build.js)
 ├── style.css         # Light/dark themes, calendar grid, responsive styles
 ├── app.js            # State, fast-entry parser, note sync, CSV, rendering
 ├── november-data.js  # Sample November 2026 note data
@@ -101,4 +113,4 @@ Omit `category` and it is guessed from the note text (`milk` → Milk, `metro ti
 
 ## Built with
 
-Vanilla HTML5, CSS custom properties, and ES6 JavaScript. No build step, no framework, no runtime dependencies. The DM Sans font is loaded from Google Fonts with a system-font fallback.
+Vanilla HTML5, CSS custom properties, and ES6 JavaScript. No framework, no runtime dependencies. `build.js` uses only Node's built-in `fs` module. The DM Sans font is loaded from Google Fonts with a system-font fallback.
