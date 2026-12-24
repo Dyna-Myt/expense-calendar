@@ -337,7 +337,8 @@
     // Exact phrases only — bare "got" must not turn "got snacks 63" into income.
     const RECEIVED_PHRASE = '(?:got back|money back|cash back|cashback|received|recieved|refund(?:ed)?|returned|back|income)';
     const receivedWordRe = new RegExp('\\b' + RECEIVED_PHRASE + '\\b', 'i');
-    const hasReceivedWord = receivedWordRe.test(lower);
+    // A lone "back" only means money back when no word follows it (so "back pack" is a spend).
+    const hasReceivedWord = receivedWordRe.test(lower.replace(/\bback\b(?=\s+[a-z])/g, m => ' '));
 
     function cleanNote(text) {
       return text
@@ -1585,8 +1586,23 @@
   }
 
   // -------------------- INIT --------------------
+  // Milk used to be saved under Food; upgrade any remaining old milk entries.
+  function migrateMilk() {
+    let changed = false;
+    for (const key of Object.keys(state.entries)) {
+      for (const item of getDayEntries(key)) {
+        if (!isReceived(item) && (item.note || '').trim().toLowerCase() === 'milk' && item.category === 'food') {
+          item.category = 'milk';
+          changed = true;
+        }
+      }
+    }
+    if (changed) saveState();
+  }
+
   function init() {
     migrateBackModel();
+    migrateMilk();
     importDecemberData();
     importNovemberData();
     importNoteMonths();
